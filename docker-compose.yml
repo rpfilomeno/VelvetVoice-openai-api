@@ -1,7 +1,7 @@
 services:
   velvet-voice:
     build: .
-    image: velvet-voice-openai-api:latest
+    image: rpfilomeno/velvetvoice-openai-api:latest
     restart: unless-stopped
     ports:
       - "${VELVET_PORT:-8000}:8000"

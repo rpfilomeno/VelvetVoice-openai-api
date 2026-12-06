@@ -77,9 +77,12 @@ that 2.6 GB download; start through the venv instead:
 
 ## Docker
 
+Published image: `rpfilomeno/velvetvoice-openai-api:latest`.
+
 ```bash
-docker compose up -d --build
+docker compose up -d            # pulls the published image (builds it if absent)
 docker compose logs -f          # first start downloads the weights, ~500 MB
+docker compose up -d --build    # rebuild from source after code changes
 ```
 
 - `./velvet_models` and `./voices` are bind-mounted, so clones made on the host work inside the
