@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VelvetVoice server
+velvet_models/
+voices/
+
+# Resumable wheel downloads
+wheels/
+
+smoke_*.wav
+

@@ -1,0 +1,52 @@
+services:
+  velvet-voice:
+    build: .
+    image: velvet-voice-openai-api:latest
+    restart: unless-stopped
+    ports:
+      - "${VELVET_PORT:-8000}:8000"
+    environment:
+      # GPU is the default; set VELVET_DEVICE=cpu and delete the `deploy` block for CPU-only hosts.
+      VELVET_DEVICE: ${VELVET_DEVICE:-cuda}
+      VELVET_BUNDLE: ${VELVET_BUNDLE:-small}
+      VELVET_CODEC: ${VELVET_CODEC:-48k}
+      VELVET_BATCH_SIZE: ${VELVET_BATCH_SIZE:-4}
+      VELVET_LOAD_MODE: ${VELVET_LOAD_MODE:-all}
+      VELVET_FLOW_GAIN: ${VELVET_FLOW_GAIN:-1.1}
+      VELVET_WARMUP: ${VELVET_WARMUP:-1}
+      VELVET_API_KEY: ${VELVET_API_KEY:-}
+      CUDA_VISIBLE_DEVICES: ${VELVET_GPU:-0}
+    volumes:
+      # Weights survive image rebuilds; cloned WAVs stay on the host.
+      - ./velvet_models:/app/velvet_models
+      - ./voices:/app/voices
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['${VELVET_GPU:-0}']
+              capabilities: [gpu]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json,urllib.request;
+          d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5));
+          raise SystemExit(0 if d['loaded'] else 1)
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      # First start downloads ~1-2 GB of VelvetVoice weights before /health flips to loaded.
+      start_period: 300s
+    stop_grace_period: 15s
+    networks:
+      # Shared bridge used by the other local stacks, so containers can reach
+      # http://velvet-voice:8000. Delete this block to stay on the default network.
+      - local-services
+
+networks:
+  local-services:
+    external: true

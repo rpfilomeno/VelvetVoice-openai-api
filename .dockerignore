@@ -1,0 +1,12 @@
+.git
+.venv
+wheels
+velvet_models
+voices
+tests
+smoke_*.wav
+*.log
+__pycache__
+.pytest_cache
+.ruff_cache
+.env
